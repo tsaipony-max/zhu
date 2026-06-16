@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>筑員屋餐飲集團 — 人事成本管理系統</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f7f6f2;--sur:#fff;--sur2:#f2f1ed;--bdr:#e4e2da;--bdr2:#d0cec5;--tx:#1a1916;--tx2:#5c5a54;--tx3:#9c9a92;--grn:#0f6e56;--grn-bg:#e1f5ee;--blu:#185fa5;--blu-bg:#e6f1fb;--amb:#854f0b;--amb-bg:#faeeda;--red:#a32d2d;--red-bg:#fcebeb;--pnk:#993556;--pnk-bg:#fbeaf0;--acc:#3c3489;--acc-bg:#eeedfe;--r:10px;--r2:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Helvetica Neue','PingFang TC','Noto Sans TC',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:210px;flex-shrink:0;background:var(--sur);border-right:1px solid var(--bdr);padding:20px 0;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100}
+.main{margin-left:210px;padding:28px;max-width:1100px}
+.logo{padding:0 18px 20px;border-bottom:1px solid var(--bdr);margin-bottom:16px}
+.logo-brand{font-size:13px;font-weight:700;color:var(--tx)}.logo-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+.nav-sec{padding:0 10px;margin-bottom:6px}
+.nav-lbl{font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;margin-bottom:2px}
+.nav-btn{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r2);font-size:13px;color:var(--tx2);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .12s}
+.nav-btn:hover{background:var(--sur2);color:var(--tx)}.nav-btn.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.nav-btn svg{width:16px;height:16px;flex-shrink:0}
+.page{display:none}.page.on{display:block}
+.ph{margin-bottom:24px}.pt{font-size:22px;font-weight:700}.ps{font-size:13px;color:var(--tx2);margin-top:3px}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:18px 22px;margin-bottom:14px}
+.ctit{font-size:11px;font-weight:700;color:var(--tx3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px}
+.kl{font-size:11px;color:var(--tx3);margin-bottom:5px}.kv{font-size:20px;font-weight:700;color:var(--tx)}.ks{font-size:11px;color:var(--tx3);margin-top:2px}
+.kpi.danger .kv{color:var(--red)}.kpi.ok .kv{color:var(--grn)}
+.bbg{height:4px;background:var(--bdr);border-radius:2px;overflow:hidden;margin-top:6px}
+.bfill{height:100%;border-radius:2px;transition:width .3s}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:800px}
+th{background:var(--sur2);padding:7px 9px;text-align:left;font-weight:700;font-size:11px;color:var(--tx3);border-bottom:1px solid var(--bdr);white-space:nowrap}
+td{padding:6px 9px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--sur2)}
+.tfoot td{background:var(--sur2)!important;font-weight:700;border-top:2px solid var(--bdr2)}
+.num{text-align:right}.sep{border-right:2px solid var(--bdr2)}
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700}
+.bi{background:var(--grn-bg);color:var(--grn)}.bo{background:var(--blu-bg);color:var(--blu)}
+.bp{background:var(--amb-bg);color:var(--amb)}.bd{background:var(--pnk-bg);color:var(--pnk)}
+.bft{background:var(--acc-bg);color:var(--acc)}.bot{background:var(--amb-bg);color:var(--amb)}
+.alrt{padding:10px 13px;border-radius:var(--r2);font-size:13px;margin-bottom:14px}
+.alrt-w{background:var(--amb-bg);color:var(--amb);border:1px solid #ef9f2766}
+.alrt-o{background:var(--grn-bg);color:var(--grn);border:1px solid #1d9e7566}
+.alrt-i{background:var(--blu-bg);color:var(--blu);border:1px solid #378add66}
+.alrt-r{background:var(--red-bg);color:var(--red);border:1px solid #e24b4a66}
+.btn{display:inline-flex;align-items:center;gap:6px;height:33px;padding:0 13px;border:1px solid var(--bdr2);border-radius:var(--r2);background:var(--sur);color:var(--tx);font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--sur2)}.btn-p{background:var(--tx);color:var(--sur);border-color:transparent}
+.btn-a{background:var(--acc);color:#fff;border-color:transparent}.btn-d{border-color:#e4b4b4;color:var(--red)}
+.brow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tabs{display:flex;border-bottom:2px solid var(--bdr);margin-bottom:16px}
+.tab{padding:7px 16px;font-size:13px;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em}
+input,select{height:35px;padding:0 10px;font-size:13px;border:1px solid var(--bdr2);border-radius:var(--r2);background:var(--sur);color:var(--tx);width:100%}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg)}
+.drop{border:2px dashed var(--bdr2);border-radius:var(--r);padding:36px 20px;text-align:center;cursor:pointer;transition:all .15s;position:relative}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--acc-bg)}
+.drop-ico{font-size:34px;margin-bottom:8px}.drop-t{font-size:15px;font-weight:700;margin-bottom:3px}.drop-s{font-size:12px;color:var(--tx3)}
+.drop input[type=file]{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.dc{border-radius:var(--r2);padding:12px 15px;border:1px solid}
+.dc.inner{background:var(--grn-bg);border-color:#5dcaa560}.dc.outer{background:var(--blu-bg);border-color:#85b7eb60}
+.dc.pt{background:var(--amb-bg);border-color:#ef9f2760}.dc.dispatch{background:var(--pnk-bg);border-color:#ed93b160}
+.dcl{font-size:11px;font-weight:700;margin-bottom:5px}
+.dc.inner .dcl{color:var(--grn)}.dc.outer .dcl{color:var(--blu)}.dc.pt .dcl{color:var(--amb)}.dc.dispatch .dcl{color:var(--pnk)}
+.dcv{font-size:19px;font-weight:700;color:var(--tx)}.dcs{font-size:11px;color:var(--tx3);margin-top:1px}
+.abar{margin-bottom:12px}.abar-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.ntag{font-size:10px;color:var(--tx3);background:var(--sur2);padding:1px 5px;border-radius:3px}
+.ai-wrap{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.ai-hd{padding:13px 17px;background:var(--acc);color:#fff;display:flex;align-items:center;gap:10px}
+.ai-hd-t{font-weight:700;font-size:14px}.ai-hd-s{font-size:11px;opacity:.7;margin-top:1px}
+.ai-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ai-dot.idle{background:rgba(255,255,255,.35)}.ai-dot.live{background:#5dcaa5;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.qbtns{padding:8px 14px 6px;display:flex;flex-wrap:wrap;gap:5px}
+.qbtn{font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--bdr2);background:var(--sur);color:var(--tx2);cursor:pointer}
+.qbtn:hover{background:var(--acc-bg);color:var(--acc);border-color:var(--acc)}
+.msgs{padding:14px;max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%}.msg-u{align-self:flex-end}.msg-a{align-self:flex-start}
+.mlbl{font-size:10px;color:var(--tx3);margin-bottom:3px;padding:0 3px}
+.msg-u .mlbl{text-align:right}
+.mbub{padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.6}
+.msg-u .mbub{background:var(--acc);color:#fff;border-radius:10px 10px 3px 10px}
+.msg-a .mbub{background:var(--sur2);color:var(--tx);border-radius:10px 10px 10px 3px;border:1px solid var(--bdr);white-space:pre-wrap}
+.ai-inp-row{padding:10px 14px;border-top:1px solid var(--bdr);display:flex;gap:7px}
+.ai-inp{flex:1;height:36px;padding:0 12px;border:1px solid var(--bdr2);border-radius:99px;font-size:13px;background:var(--sur);color:var(--tx)}
+.ai-inp:focus{outline:none;border-color:var(--acc)}
+.ai-send{height:36px;width:36px;border-radius:50%;background:var(--acc);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-send:disabled{opacity:.4;cursor:not-allowed}
+.tdt{width:6px;height:6px;border-radius:50%;background:var(--tx3);display:inline-block;animation:tdot 1s infinite;margin:0 2px}
+.tdt:nth-child(2){animation-delay:.2s}.tdt:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--sur);border-radius:var(--r);padding:24px;width:360px;max-width:90vw}
+.modal-t{font-size:16px;font-weight:700;margin-bottom:8px}
+.modal-s{font-size:13px;color:var(--tx2);margin-bottom:20px;line-height:1.5}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="sidebar">
+  <div class="logo"><div class="logo-brand">筑員屋餐飲集團</div><div class="logo-sub">人事成本管理系統 v2.1</div></div>
+  <div class="nav-sec">
+    <div class="nav-lbl">功能</div>
+    <button class="nav-btn on" id="nb-dashboard" onclick="goPage('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>總覽儀表板</button>
+    <button class="nav-btn" id="nb-import" onclick="goPage('import')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>匯入班表</button>
+    <button class="nav-btn" id="nb-employees" onclick="goPage('employees')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>員工薪資明細</button>
+    <button class="nav-btn" id="nb-analysis" onclick="goPage('analysis')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>成本分析</button>
+    <button class="nav-btn" id="nb-ai" onclick="goPage('ai')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>AI 策略顧問</button>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">設定</div>
+    <button class="nav-btn" id="nb-settings" onclick="goPage('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M21 12h-2M19.07 19.07l-1.41-1.41M12 21v-2M4.93 19.07l1.41-1.41M3 12h2M4.93 4.93l1.41 1.41"/></svg>薪資設定</button>
+  </div>
+</nav>
+<main class="main">
+<div id="page-dashboard" class="page on">
+  <div class="ph"><div class="pt">六松今苑市府店 — 人事成本總覽</div><div class="ps">載入班表後顯示完整資訊</div></div>
+  <div id="dash-alert"></div><div class="kgrid" id="dash-kpis"></div>
+  <div class="dgrid" id="dash-dept"></div>
+  <div class="card"><div class="ctit">人力成本預算使用率</div><div id="dash-bars"></div></div>
+</div>
+<div id="page-import" class="page">
+  <div class="ph"><div class="pt">匯入班表</div><div class="ps">支援 .xlsx 格式，系統自動辨識欄位</div></div>
+  <div class="card">
+    <div class="drop" id="drop-zone" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+      <div class="drop-ico">📊</div><div class="drop-t">點擊或拖曳 Excel 班表檔案</div>
+      <div class="drop-s">支援六松今苑格式 — 含月薪/時薪、職位、加班費欄</div>
+      <input type="file" id="file-in" accept=".xlsx,.xls" onchange="onFileSelect(event)">
+    </div>
+    <div id="import-status" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <div class="ctit">欄位辨識說明</div>
+    <div style="font-size:12px;color:var(--tx2);line-height:2.1">
+      <strong>標記：</strong>「延吉」= 延吉店支援｜「例」= 例假日｜「休」= 休假｜數字 = 當日工時<br>
+      <strong>部門：</strong>料理長/副料理長/領班/料理員→內場｜店長/主任/總監/儲備/支援→外場｜計時人員→PT｜派遣→派遣<br>
+      <strong>欄位：</strong>自動讀取「加班費」「1.34倍」「1.67倍」「薪資」「勞健保」欄
+    </div>
+    <div class="brow">
+      
+      <button class="btn btn-d" onclick="askClear()">🗑 清除所有資料</button>
+    </div>
+  </div>
+</div>
+<div id="page-employees" class="page">
+  <div class="ph"><div class="pt">員工薪資明細</div><div class="ps">依部門篩選查看</div></div>
+  <div class="tabs">
+    <button class="tab on" onclick="filterDept('all',this)">全員</button>
+    <button class="tab" onclick="filterDept('inner',this)">內場</button>
+    <button class="tab" onclick="filterDept('outer',this)">外場／管理</button>
+    <button class="tab" onclick="filterDept('pt',this)">PT</button>
+    <button class="tab" onclick="filterDept('dispatch',this)">派遣</button>
+  </div>
+  <div class="card" style="padding:12px 14px"><div class="tw" id="emp-table"></div></div>
+  <div class="brow">
+    <button class="btn btn-p" onclick="exportCSV()">⬇ 匯出 CSV</button>
+    <button class="btn btn-d" onclick="askClear()">🗑 清除所有資料</button>
+  </div>
+</div>
+<div id="page-analysis" class="page">
+  <div class="ph"><div class="pt">成本結構分析</div><div class="ps">加班費診斷 · 部門比重</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+    <div class="card"><div class="ctit">部門成本佔比</div><div id="a-dept"></div></div>
+    <div class="card"><div class="ctit">加班費排行（前8）</div><div id="a-ot"></div></div>
+  </div>
+  <div class="card"><div class="ctit">加班費佔薪資比率</div><div class="tw" id="a-ratio"></div></div>
+</div>
+<div id="page-ai" class="page">
+  <div class="ph"><div class="pt">AI 策略顧問</div><div class="ps">基於班表數據提供降本策略建議</div></div>
+  <div class="ai-wrap">
+    <div class="ai-hd">
+      <div class="ai-dot idle" id="ai-dot"></div>
+      <div><div class="ai-hd-t">Claude — 人事成本分析師</div><div class="ai-hd-s">筑員屋餐飲集團專屬顧問</div></div>
+    </div>
+    <div class="qbtns" id="qbtns"></div>
+    <div class="msgs" id="ai-msgs">
+      <div class="msg msg-a"><div class="mlbl">Claude</div><div class="mbub">您好！我是筑員屋餐飲集團的人事成本分析顧問。
+
+請先載入班表資料，我就能針對實際數字提供：
+• 加班費結構診斷與降本策略  • 部門人力成本比較
+• 異常薪資項目說明  • 排班優化建議
+
+點選上方快速問題，或直接輸入問題開始分析。</div></div>
+    </div>
+    <div class="ai-inp-row">
+      <input class="ai-inp" id="ai-inp" placeholder="輸入問題，例如：如何降低加班費？">
+      <button class="ai-send" id="ai-sbtn" onclick="sendMsg()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    </div>
+  </div>
+</div>
+<div id="page-settings" class="page">
+  <div class="ph"><div class="pt">薪資計算設定</div><div class="ps">調整後即時影響所有計算結果</div></div>
+  <div class="card">
+    <div class="ctit">營業額與人力成本目標</div>
+    <div class="fgrid">
+      <div class="fg"><div class="fl">目標營業額（NT$）</div><input id="s-rev" type="text" inputmode="numeric" value="4350000" placeholder="例：4350000" style="-moz-appearance:textfield" oninput="refreshAll()"></div>
+      <div class="fg"><div class="fl">人力成本上限比例（%）</div><input id="s-pct" type="text" inputmode="numeric" value="25" placeholder="例：25" style="-moz-appearance:textfield" oninput="refreshAll()"></div>
+      <div class="fg"><div class="fl">當月工作日</div><input id="s-days" type="text" inputmode="numeric" value="26" style="-moz-appearance:textfield" oninput="refreshAll()"></div>
+      <div class="fg"><div class="fl">標準每日工時</div><input id="s-hrs" type="text" inputmode="numeric" value="8" style="-moz-appearance:textfield" oninput="refreshAll()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctit">勞健退提撥比例</div>
+    <div class="fgrid">
+      <div class="fg"><div class="fl">勞保 雇主（%）</div><input type="number" id="s-li-er" type="number" value="10" step="0.1" readonly style="background:var(--sur2);color:var(--tx3);cursor:not-allowed"></div>
+      <div class="fg"><div class="fl">勞保 員工（%）</div><input type="number" id="s-li-ee" type="number" value="2" step="0.1" readonly style="background:var(--sur2);color:var(--tx3);cursor:not-allowed"></div>
+      <div class="fg"><div class="fl">健保 雇主（%）</div><input type="number" id="s-hi-er" type="number" value="6" step="0.1" readonly style="background:var(--sur2);color:var(--tx3);cursor:not-allowed"></div>
+      <div class="fg"><div class="fl">健保 員工（%）</div><input type="number" id="s-hi-ee" type="number" value="2.34" step="0.1" readonly style="background:var(--sur2);color:var(--tx3);cursor:not-allowed"></div>
+      <div class="fg"><div class="fl">勞退 雇主提撥（%）</div><input type="number" id="s-pen" type="number" value="6" step="0.1" readonly style="background:var(--sur2);color:var(--tx3);cursor:not-allowed"></div>
+    </div>
+    <div class="alrt alrt-i" style="margin-top:12px;font-size:12px">🔒 依集團標準固定為：勞保雇主10% + 健保雇主6% + 勞退6% = 合計22%（雇主總負擔）。雇主負擔比例已鎖定，不可調整。</div>
+  </div>
+</div>
+</main>
+</div>
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-t" id="modal-title">確認清除資料</div>
+    <div class="modal-s" id="modal-body">確定要清除所有員工資料？</div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn btn-d" id="modal-ok">確認清除</button>
+    </div>
+  </div>
+</div>
+<script>
+var EMP = [];
+var aiHist = [];
+var deptFilter = 'all';
+
+// Quick buttons defined in JS to avoid quote nesting in HTML
+var QBTNS = [
+  ['📊 加班費診斷', '分析本月加班費結構，找出最需要優化的問題點'],
+  ['👤 孫珮華薪資說明', '孫珮華料理長本月薪資只有NT$27,950，說明延吉支援班的成本歸屬建議'],
+  ['⚠️ 高元佑加班異常', '高元佑總監加班費NT$58,340，請分析原因並給排班建議'],
+  ['💡 降本策略', '如何把人力成本降至25%以內？給出具體可執行步驟'],
+  ['🕐 PT排班優化', 'PT計時人員共8人約547小時，請評估更有效的排班策略'],
+  ['📅 7月人力規劃', '7月目標430萬，如何調整人力結構控制在25%以內？']
+];
+(function(){
+  var wrap = document.getElementById('qbtns');
+  QBTNS.forEach(function(q){
+    var b = document.createElement('button');
+    b.className = 'qbtn';
+    b.textContent = q[0];
+    b.onclick = function(){ callAI(q[1]); };
+    wrap.appendChild(b);
+  });
+})();
+
+var DEMO = [
+  {n:'黃偉辰',p:'店長',d:'outer',t:'ft',ms:52000,hr:216.67,th:100.5,ot:33861.75,sal:85861.75,lhi:9360,o1:35,o2:65.5,note:''},
+  {n:'陳若彤',p:'主任',d:'outer',t:'ft',ms:45000,hr:187.5,th:8,ot:2381.25,sal:47381.25,lhi:8100,o1:2,o2:6,note:''},
+  {n:'胡重胤',p:'儲備幹部',d:'outer',t:'ft',ms:40500,hr:168.75,th:38.5,ot:9736.03,sal:50236.03,lhi:7290,o1:20,o2:18.5,note:''},
+  {n:'張曦月',p:'儲備幹部',d:'outer',t:'ft',ms:40000,hr:166.67,th:2.5,ot:558.33,sal:40558.33,lhi:7200,o1:2.5,o2:0,note:''},
+  {n:'高元佑',p:'總監',d:'outer',t:'ft',ms:0,hr:417,th:90,ot:58340.38,sal:58340.38,lhi:0,o1:31.5,o2:58.5,note:'時薪制'},
+  {n:'林旻恩',p:'支援',d:'outer',t:'ft',ms:48000,hr:200,th:8,ot:2540,sal:2540,lhi:0,o1:2,o2:6,note:'兼職支援'},
+  {n:'Vicky',p:'支援',d:'outer',t:'ft',ms:43500,hr:181.25,th:4,ot:1091.13,sal:1091.13,lhi:0,o1:2,o2:2,note:'兼職支援'},
+  {n:'成駿',p:'支援',d:'outer',t:'ft',ms:50000,hr:208.33,th:16,ot:5291.67,sal:5291.67,lhi:0,o1:4,o2:12,note:'兼職支援'},
+  {n:'孫珮華',p:'料理長',d:'inner',t:'ft',ms:64500,hr:268.75,th:0,ot:0,sal:27950,lhi:11610,o1:0,o2:0,note:'延吉支援班'},
+  {n:'陳哲建',p:'副料理長',d:'inner',t:'ft',ms:57000,hr:237.5,th:8,ot:3016.25,sal:60016.25,lhi:10260,o1:2,o2:6,note:''},
+  {n:'楊紹宸',p:'領班',d:'inner',t:'ft',ms:52000,hr:216.67,th:17.5,ot:5974.58,sal:57974.58,lhi:9360,o1:5,o2:12.5,note:''},
+  {n:'張廷羿',p:'料理員',d:'inner',t:'ft',ms:41000,hr:170.83,th:8,ot:2169.58,sal:43169.58,lhi:7380,o1:2,o2:6,note:''},
+  {n:'高國欽',p:'料理員',d:'inner',t:'ft',ms:41000,hr:170.83,th:28,ot:7537.17,sal:48537.17,lhi:7380,o1:8,o2:20,note:''},
+  {n:'蔡伊雯',p:'料理員',d:'inner',t:'ft',ms:41000,hr:170.83,th:17,ot:4568.08,sal:45568.08,lhi:7380,o1:5,o2:12,note:''},
+  {n:'陳婉妮',p:'料理員',d:'inner',t:'ft',ms:41000,hr:170.83,th:20.5,ot:5397.48,sal:46397.48,lhi:7380,o1:8,o2:12.5,note:''},
+  {n:'江挺',p:'料理員',d:'inner',t:'ft',ms:40000,hr:166.67,th:17,ot:4484.17,sal:44484.17,lhi:7200,o1:4.5,o2:12.5,note:''},
+  {n:'羅能揚',p:'料理員',d:'inner',t:'ft',ms:41500,hr:172.92,th:18,ot:4855.5,sal:46355.5,lhi:7470,o1:6,o2:12,note:''},
+  {n:'蕭力仁',p:'計時人員',d:'pt',t:'pt',ms:0,hr:210,th:71,ot:0,sal:14910,lhi:2683.8,o1:0,o2:0,note:''},
+  {n:'林于瀞',p:'計時人員',d:'pt',t:'pt',ms:0,hr:230,th:92.5,ot:0,sal:21275,lhi:3829.5,o1:0,o2:0,note:''},
+  {n:'吳宸瑋',p:'計時人員',d:'pt',t:'pt',ms:0,hr:210,th:72,ot:0,sal:15120,lhi:2721.6,o1:0,o2:0,note:''},
+  {n:'周書妤',p:'計時人員',d:'pt',t:'pt',ms:0,hr:210,th:66,ot:0,sal:13860,lhi:2494.8,o1:0,o2:0,note:''},
+  {n:'許哲豪',p:'計時人員',d:'pt',t:'pt',ms:0,hr:210,th:56,ot:0,sal:11760,lhi:2116.8,o1:0,o2:0,note:''},
+  {n:'陳妍蓁',p:'計時人員',d:'pt',t:'pt',ms:0,hr:210,th:51,ot:0,sal:10710,lhi:1927.8,o1:0,o2:0,note:''},
+  {n:'寶興盛',p:'派遣',d:'dispatch',t:'dispatch',ms:0,hr:300,th:71,ot:0,sal:21300,lhi:0,o1:0,o2:0,note:''},
+  {n:'康苡書',p:'計時人員',d:'pt',t:'pt',ms:0,hr:220,th:84,ot:0,sal:18480,lhi:3326.4,o1:0,o2:0,note:''},
+  {n:'羅昊然',p:'計時人員',d:'pt',t:'pt',ms:0,hr:210,th:84,ot:0,sal:17640,lhi:3175.2,o1:0,o2:0,note:''}
+];
+
+function fmtN(n){ return Math.round(n).toLocaleString('zh-TW'); }
+function pctN(a,b){ return b>0 ? (a/b*100).toFixed(1) : '0.0'; }
+function gsv(id,def){ var el=document.getElementById(id); if(!el) return def; var v=parseFloat(el.value); return isNaN(v)?def:v; }
+function dlabel(d){ return {inner:'內場',outer:'外場',pt:'PT',dispatch:'派遣'}[d]||d; }
+function dbadge(d){ var m={inner:'bi',outer:'bo',pt:'bp',dispatch:'bd'}; return '<span class="badge '+(m[d]||'bo')+'">'+dlabel(d)+'</span>'; }
+function tbadge(t){ return t==='ft'?'<span class="badge bft">正職</span>':'<span class="badge bp">時薪</span>'; }
+function sumEmp(arr){ return arr.reduce(function(a,r){return{sal:a.sal+r.sal,lhi:a.lhi+r.lhi,ot:a.ot+r.ot,emp:a.emp+r.sal+r.lhi};},{sal:0,lhi:0,ot:0,emp:0}); }
+
+var PAGES = ['dashboard','import','employees','analysis','ai','settings'];
+function goPage(pg){
+  PAGES.forEach(function(p){
+    var pe=document.getElementById('page-'+p), be=document.getElementById('nb-'+p);
+    if(pe){ pe.classList[p===pg?'add':'remove']('on'); }
+    if(be){ be.classList[p===pg?'add':'remove']('on'); }
+  });
+  if(pg==='dashboard') renderDash();
+  if(pg==='employees') renderEmp();
+  if(pg==='analysis') renderAnalysis();
+}
+
+function setEl(id,html){ var el=document.getElementById(id); if(el) el.innerHTML=html; }
+
+function renderDash(){
+  if(!EMP.length){
+    setEl('dash-alert','<div class="alrt alrt-i">ℹ️ 尚未載入班表資料，請至「匯入班表」頁面上傳 Excel 或載入示範資料。</div>');
+    setEl('dash-kpis',''); setEl('dash-dept',''); setEl('dash-bars','');
+    return;
+  }
+  var rev=gsv('s-rev',4350000), pctL=gsv('s-pct',25)/100, budget=rev*pctL;
+  var t=sumEmp(EMP), over=t.emp>budget, lp=pctN(t.emp,rev);
+  setEl('dash-alert', over
+    ? '<div class="alrt alrt-w">⚠️ 人力成本 NT$'+fmtN(t.emp)+' 超出 '+(pctL*100).toFixed(0)+'% 預算上限 NT$'+fmtN(budget)+'，超支 NT$'+fmtN(t.emp-budget)+'</div>'
+    : '<div class="alrt alrt-o">✅ 人力成本在預算內，佔目標營業額 '+lp+'%，節省 NT$'+fmtN(budget-t.emp)+'</div>');
+  var ftC=EMP.filter(function(r){return r.t==='ft';}).length;
+  var ptC=EMP.filter(function(r){return r.t==='pt';}).length;
+  var dpC=EMP.filter(function(r){return r.t==='dispatch';}).length;
+  setEl('dash-kpis',[
+    {l:'雇主總人力成本',v:'NT$'+fmtN(t.emp),s:'佔營業額 '+lp+'%',c:over?'danger':'ok'},
+    {l:'員工薪資總額',v:'NT$'+fmtN(t.sal),s:'含加班費 NT$'+fmtN(t.ot)},
+    {l:'勞健保（雇主）',v:'NT$'+fmtN(t.lhi),s:'佔薪資 '+pctN(t.lhi,t.sal)+'%'},
+    {l:'加班費合計',v:'NT$'+fmtN(t.ot),s:'佔薪資 '+pctN(t.ot,t.sal)+'%',c:(t.sal>0&&t.ot/t.sal>0.15)?'danger':''},
+    {l:'人員數',v:EMP.length+' 人',s:'正職'+ftC+' / PT'+ptC+' / 派遣'+dpC}
+  ].map(function(k){return '<div class="kpi '+(k.c||'')+'"><div class="kl">'+k.l+'</div><div class="kv">'+k.v+'</div><div class="ks">'+k.s+'</div></div>';}).join(''));
+  setEl('dash-dept',['inner','outer','pt','dispatch'].map(function(d){
+    var dt=sumEmp(EMP.filter(function(r){return r.d===d;}));
+    var cnt=EMP.filter(function(r){return r.d===d;}).length;
+    var lbl={inner:'內場',outer:'外場／管理',pt:'PT 計時',dispatch:'派遣'}[d];
+    return '<div class="dc '+d+'"><div class="dcl">'+lbl+'</div><div class="dcv">NT$'+fmtN(dt.emp)+'</div><div class="dcs">'+pctN(dt.emp,t.emp)+'% · '+cnt+' 人</div></div>';
+  }).join(''));
+  setEl('dash-bars',[
+    {l:'目標 '+(pctL*100).toFixed(0)+'% 預算使用',u:t.emp,total:budget,c:over?'#e24b4a':'#1d9e75'},
+    {l:'薪資',u:t.sal,total:t.emp,c:'#378add'},
+    {l:'加班費',u:t.ot,total:t.sal,c:'#ba7517'},
+    {l:'勞健保（雇主）',u:t.lhi,total:t.emp,c:'#534ab7'}
+  ].map(function(b){
+    var w=b.total>0?Math.min(b.u/b.total*100,100).toFixed(1):'0';
+    return '<div class="abar"><div class="abar-top"><span>'+b.l+'</span><span style="font-weight:700">NT$'+fmtN(b.u)+' <span style="color:var(--tx3);font-weight:400">('+pctN(b.u,b.total)+'%)</span></span></div><div class="bbg"><div class="bfill" style="width:'+w+'%;background:'+b.c+'"></div></div></div>';
+  }).join(''));
+}
+
+function filterDept(dept,btn){
+  deptFilter=dept;
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  renderEmp();
+}
+function renderEmp(){
+  var data=deptFilter==='all'?EMP:EMP.filter(function(r){return r.d===deptFilter;});
+  if(!data.length){setEl('emp-table','<p style="color:var(--tx3);padding:20px">無資料，請先載入班表</p>');return;}
+  var t=sumEmp(data);
+  var rows=data.map(function(r){
+    var od=r.ot>0?'<span class="badge bot">NT$'+fmtN(r.ot)+'</span><br><small style="color:var(--tx3)">'+(r.o1?r.o1+'h×1.34':'')+(r.o2?' '+r.o2+'h×1.67':'')+'</small>':'-';
+    return '<tr><td style="font-weight:700">'+r.n+(r.note?' <span class="ntag">'+r.note+'</span>':'')+'</td><td>'+r.p+'</td><td>'+dbadge(r.d)+' '+tbadge(r.t)+'</td><td class="num sep">'+(r.ms>0?'NT$'+fmtN(r.ms):(r.hr?'$'+r.hr+'/hr':'-'))+'</td><td class="num">'+(r.th>0?r.th+'h':'-')+'</td><td class="num">'+od+'</td><td class="num sep" style="font-weight:700">NT$'+fmtN(r.sal)+'</td><td class="num" style="color:var(--tx3)">'+(r.lhi>0?'NT$'+fmtN(r.lhi):'-')+'</td><td class="num" style="font-weight:700;color:var(--red)">NT$'+fmtN(r.sal+r.lhi)+'</td></tr>';
+  }).join('');
+  setEl('emp-table','<table><thead><tr><th>姓名</th><th>職位</th><th>類別</th><th class="num sep">底薪／時薪</th><th class="num">本月時數</th><th class="num">加班費</th><th class="num sep">應發薪資</th><th class="num">勞健保(雇)</th><th class="num">雇主負擔</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr class="tfoot"><td colspan="3">小計 '+data.length+' 人</td><td class="sep"></td><td></td><td></td><td class="num sep">NT$'+fmtN(t.sal)+'</td><td class="num">NT$'+fmtN(t.lhi)+'</td><td class="num">NT$'+fmtN(t.emp)+'</td></tr></tfoot></table>');
+}
+function renderAnalysis(){
+  if(!EMP.length){setEl('a-dept','<p style="color:var(--tx3)">請先載入資料</p>');setEl('a-ot','');setEl('a-ratio','');return;}
+  var t=sumEmp(EMP);
+  var dc={inner:'#1d9e75',outer:'#378add',pt:'#ba7517',dispatch:'#993556'};
+  setEl('a-dept',['inner','outer','pt','dispatch'].map(function(d){
+    var dt=sumEmp(EMP.filter(function(r){return r.d===d;}));
+    var p=pctN(dt.emp,t.emp);
+    return '<div class="abar"><div class="abar-top"><span>'+dlabel(d)+'</span><span style="font-weight:700">NT$'+fmtN(dt.emp)+' ('+p+'%)</span></div><div class="bbg"><div class="bfill" style="width:'+p+'%;background:'+dc[d]+'"></div></div></div>';
+  }).join(''));
+  var topOT=EMP.filter(function(r){return r.ot>0;}).sort(function(a,b){return b.ot-a.ot;}).slice(0,8);
+  var mx=topOT.length?topOT[0].ot:1;
+  setEl('a-ot',topOT.map(function(r,i){
+    return '<div class="abar"><div class="abar-top"><span><strong>'+(i+1)+'.</strong> '+r.n+' <span style="color:var(--tx3);font-size:11px">'+r.p+'</span></span><span class="badge bot">NT$'+fmtN(r.ot)+'</span></div><div class="bbg"><div class="bfill" style="width:'+(r.ot/mx*100).toFixed(0)+'%;background:#ba7517"></div></div></div>';
+  }).join(''));
+  var ratio=EMP.filter(function(r){return r.ot>0;}).sort(function(a,b){return(b.ot/b.sal)-(a.ot/a.sal);});
+  setEl('a-ratio','<table><thead><tr><th>姓名</th><th>職位</th><th class="num">底薪</th><th class="num">加班費</th><th class="num">應發薪資</th><th class="num">加班/薪資比</th></tr></thead><tbody>'+ratio.map(function(r){
+    var p=(r.ot/r.sal*100).toFixed(1);
+    var c=parseFloat(p)>30?'var(--red)':(parseFloat(p)>15?'var(--amb)':'var(--tx)');
+    return '<tr><td style="font-weight:700">'+r.n+'</td><td>'+r.p+'</td><td class="num">NT$'+fmtN(r.ms||r.hr*160)+'</td><td class="num"><span class="badge bot">NT$'+fmtN(r.ot)+'</span></td><td class="num">NT$'+fmtN(r.sal)+'</td><td class="num" style="font-weight:700;color:'+c+'">'+p+'%</td></tr>';
+  }).join('')+'</tbody></table>');
+}
+function refreshAll(){
+  if(document.getElementById('page-dashboard').classList.contains('on')) renderDash();
+  if(document.getElementById('page-employees').classList.contains('on')) renderEmp();
+  if(document.getElementById('page-analysis').classList.contains('on')) renderAnalysis();
+}
+function onDragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('over');}
+function onDragLeave(){document.getElementById('drop-zone').classList.remove('over');}
+function onDrop(e){e.preventDefault();document.getElementById('drop-zone').classList.remove('over');var f=e.dataTransfer.files[0];if(f)processFile(f);}
+function onFileSelect(e){var f=e.target.files[0];if(f)processFile(f);}
+function processFile(file){
+  setEl('import-status','<div class="alrt alrt-i">⏳ 解析班表中...</div>');
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var wb=XLSX.read(ev.target.result,{type:'binary'});
+      var ws=wb.Sheets[wb.SheetNames[0]];
+      var data=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+      var imp=parseSheet(data);
+      if(imp.length>0){
+        EMP=imp;
+        setEl('import-status','<div class="alrt alrt-o">✅ 成功匯入 '+imp.length+' 位員工資料</div>');
+        refreshAll();
+      }else{
+        setEl('import-status','<div class="alrt alrt-w">⚠️ 無法自動辨識班表格式，請確認欄位是否包含「月薪」「薪資」「勞健保」欄位。</div>');
+      }
+    }catch(err){setEl('import-status','<div class="alrt alrt-r">❌ 解析失敗：'+err.message+'</div>');}
+  };
+  reader.readAsBinaryString(file);
+}
+function parseSheet(data){
+  var results = [];
+
+  // 找 header 行：含「月薪」的那列
+  var hr = -1;
+  for(var i=0; i<data.length; i++){
+    for(var j=0; j<data[i].length; j++){
+      if(String(data[i][j]).indexOf('月薪')>=0){ hr=i; break; }
+    }
+    if(hr>=0) break;
+  }
+  if(hr < 0) return results;
+
+  var hrow = data[hr];
+
+  // 動態找每個欄位 index
+  function findCol(kw){
+    for(var i=0;i<hrow.length;i++){
+      if(String(hrow[i]||'').indexOf(kw)>=0) return i;
+    }
+    return -1;
+  }
+  // 從右邊找（找最後一個符合的）
+  function findColLast(kw){
+    var found=-1;
+    for(var i=0;i<hrow.length;i++){
+      if(String(hrow[i]||'').indexOf(kw)>=0) found=i;
+    }
+    return found;
+  }
+
+  // Row 9（hr-1）有「總計(小時)」
+  var hrow2 = hr>0 ? data[hr-1] : [];
+  var thcol = -1;
+  for(var i=0;i<hrow2.length;i++){
+    if(String(hrow2[i]||'').indexOf('總計')>=0){ thcol=i; break; }
+  }
+  // 如果 hr-1 找不到，從 hr 找
+  if(thcol<0) thcol = findCol('總計');
+
+  var o1col  = findCol('1.34');
+  var o2col  = findCol('1.67');
+  var otcol  = findColLast('加班費');
+  // 「薪資」欄在加班費右邊一格
+  var scol   = otcol>=0 ? otcol+1 : findColLast('薪資');
+  var lhicol = findColLast('勞健保');
+
+  var dm = {'料理長':'inner','副料理長':'inner','領班':'inner','料理員':'inner','儲備料理':'inner',
+    '總監':'outer','店長':'outer','副店長':'outer','主任':'outer','儲備幹部':'outer','支援':'outer',
+    '計時人員':'pt','計時':'pt','派遣':'dispatch'};
+  function gd(s){ for(var k in dm){ if(s&&s.indexOf(k)>=0) return dm[k]; } return 'outer'; }
+  function gn(row,col){ return col<0?0:(parseFloat(String(row[col]||'0').replace(/,/g,''))||0); }
+
+  for(var i=hr+1; i<data.length; i++){
+    var row = data[i];
+    var name = String(row[4]||'').trim();
+    if(!name || name==='姓名' || name==='總計') continue;
+    var dept = String(row[3]||'').trim();
+    if(!dept) continue;
+    var ms  = parseFloat(String(row[1]||'0').replace(/,/g,''))||0;
+    var hrv = parseFloat(String(row[2]||'0').replace(/,/g,''))||0;
+    var dtype = gd(dept);
+    var isft  = dtype!=='pt' && dtype!=='dispatch' && ms>1000;
+    results.push({
+      n:name, p:dept, d:dtype,
+      t: isft?'ft':(dtype==='dispatch'?'dispatch':'pt'),
+      ms:ms, hr:hrv,
+      th:  gn(row, thcol),
+      ot:  gn(row, otcol),
+      sal: gn(row, scol),
+      lhi: gn(row, lhicol),
+      o1:  gn(row, o1col),
+      o2:  gn(row, o2col),
+      note:''
+    });
+  }
+  return results;
+}
+
+function loadDemo(){
+  EMP=DEMO.map(function(r){return JSON.parse(JSON.stringify(r));});
+  setEl('import-status','<div class="alrt alrt-o">✅ 已載入六月份市府店示範資料（26人）</div>');
+  refreshAll();
+}
+function askClear(){
+  if(!EMP.length){
+    setEl('modal-title','無資料');
+    setEl('modal-body','目前沒有員工資料可清除。');
+    document.getElementById('modal-ok').style.display='none';
+  }else{
+    setEl('modal-title','確認清除資料');
+    setEl('modal-body','確定要清除所有員工資料（共 '+EMP.length+' 人）？此動作無法復原。');
+    document.getElementById('modal-ok').style.display='';
+  }
+  document.getElementById('modal-bg').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-bg').classList.remove('show');}
+document.getElementById('modal-ok').addEventListener('click',function(){
+  EMP=[];aiHist=[];
+  closeModal();
+  setEl('import-status','<div class="alrt alrt-i">✅ 資料已清除，可重新匯入班表。</div>');
+  var inp=document.getElementById('file-in');if(inp)inp.value='';
+  renderDash();renderEmp();
+  setEl('a-dept','<p style="color:var(--tx3)">請先載入資料</p>');
+  setEl('a-ot','');setEl('a-ratio','');
+});
+function exportCSV(){
+  if(!EMP.length) return;
+  var header=['姓名','職位','部門','類別','月薪','時薪','本月時數','加班費','1.34倍時數','1.67倍時數','應發薪資','勞健保(雇主)','雇主總負擔'];
+  var rows=EMP.map(function(r){return[r.n,r.p,dlabel(r.d),r.t==='ft'?'正職':'時薪制',r.ms,r.hr,r.th,r.ot,r.o1,r.o2,r.sal,r.lhi,r.sal+r.lhi];});
+  var t=sumEmp(EMP);
+  rows.push(['合計','','','','','','',fmtN(t.ot),'','',fmtN(t.sal),fmtN(t.lhi),fmtN(t.emp)]);
+  var csv=[header].concat(rows).map(function(r){return r.join(',');}).join('\n');
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='人事成本試算.csv';a.click();
+}
+function buildCtx(){
+  if(!EMP.length) return '目前尚未載入班表資料。';
+  var t=sumEmp(EMP),rev=gsv('s-rev',4350000),budget=rev*gsv('s-pct',25)/100;
+  var topOT=EMP.filter(function(r){return r.ot>0;}).sort(function(a,b){return b.ot-a.ot;}).slice(0,5);
+  var it=sumEmp(EMP.filter(function(r){return r.d==='inner';}));
+  var ot2=sumEmp(EMP.filter(function(r){return r.d==='outer';}));
+  var pt=sumEmp(EMP.filter(function(r){return r.d==='pt';}));
+  var dp=sumEmp(EMP.filter(function(r){return r.d==='dispatch';}));
+  var lines=['【六松今苑市府店 六月份人事成本資料】',
+    '目標營業額：NT$'+fmtN(rev)+' | 25%預算：NT$'+fmtN(budget),
+    '雇主總人力成本：NT$'+fmtN(t.emp)+'（'+pctN(t.emp,rev)+'%）',
+    '薪資：NT$'+fmtN(t.sal)+' | 勞健保：NT$'+fmtN(t.lhi)+' | 加班費：NT$'+fmtN(t.ot)+'（'+pctN(t.ot,t.sal)+'%）',
+    '','部門：',
+    '內場 '+EMP.filter(function(r){return r.d==='inner';}).length+'人 NT$'+fmtN(it.emp)+' 加班費NT$'+fmtN(it.ot),
+    '外場 '+EMP.filter(function(r){return r.d==='outer';}).length+'人 NT$'+fmtN(ot2.emp)+' 加班費NT$'+fmtN(ot2.ot),
+    'PT '+EMP.filter(function(r){return r.d==='pt';}).length+'人 NT$'+fmtN(pt.emp),
+    '派遣 '+EMP.filter(function(r){return r.d==='dispatch';}).length+'人 NT$'+fmtN(dp.emp),
+    '','加班費前5：'];
+  topOT.forEach(function(r,i){lines.push((i+1)+'. '+r.n+'（'+r.p+'）NT$'+fmtN(r.ot)+'，'+r.o1+'h×1.34+'+r.o2+'h×1.67');});
+  lines.push('','特殊：孫珮華（料理長月薪64,500）本月僅NT$27,950因延吉支援。高元佑（總監時薪417）全為加班費NT$58,340。','','員工：');
+  EMP.forEach(function(r){lines.push(r.n+'/'+r.p+'（'+dlabel(r.d)+'，'+(r.t==='ft'?'正職':'PT')+'）薪資NT$'+fmtN(r.sal)+' 加班費NT$'+fmtN(r.ot));});
+  return lines.join('\n');
+}
+function addMsg(role,text){
+  var msgs=document.getElementById('ai-msgs');
+  var div=document.createElement('div');div.className='msg msg-'+role;
+  var lbl=document.createElement('div');lbl.className='mlbl';lbl.textContent=role==='u'?'您':'Claude';
+  var bub=document.createElement('div');bub.className='mbub';bub.textContent=text;
+  div.appendChild(lbl);div.appendChild(bub);msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function addTyping(){
+  var msgs=document.getElementById('ai-msgs');
+  var div=document.createElement('div');div.id='typing';div.className='msg msg-a';
+  div.innerHTML='<div class="mlbl">Claude</div><div class="mbub"><span class="tdt"></span><span class="tdt"></span><span class="tdt"></span></div>';
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function rmTyping(){var el=document.getElementById('typing');if(el)el.remove();}
+document.getElementById('ai-inp').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+function sendMsg(){var inp=document.getElementById('ai-inp');var txt=inp.value.trim();if(!txt)return;inp.value='';callAI(txt);}
+function callAI(userMsg){
+  document.getElementById('ai-dot').className='ai-dot live';
+  document.getElementById('ai-sbtn').disabled=true;
+  addMsg('u',userMsg);addTyping();
+  aiHist.push({role:'user',content:userMsg});
+  var sys='你是筑員屋餐飲集團人事成本分析顧問，協助Kris分析六松今苑市府店人力成本。\n\n實際數據：\n'+buildCtx()+'\n\n原則：直接切入數字，具體可執行，繁體中文條列式，涉及勞基法請指出，500字以內。';
+  fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:sys,messages:aiHist.slice()})})
+  .then(function(r){return r.json();})
+  .then(function(data){
+    var reply=(data.content&&data.content[0]&&data.content[0].text)||'抱歉，無法取得回應。';
+    rmTyping();addMsg('a',reply);
+    aiHist.push({role:'assistant',content:reply});
+    if(aiHist.length>20)aiHist=aiHist.slice(-20);
+  }).catch(function(err){rmTyping();addMsg('a','連線錯誤：'+err.message);})
+  .finally(function(){document.getElementById('ai-dot').className='ai-dot idle';document.getElementById('ai-sbtn').disabled=false;});
+}
+renderDash();
+// Force-set all settings fields on load
+(function(){
+  var defaults = {
+    's-rev': 4350000,
+    's-pct': 25,
+    's-days': 26,
+    's-hrs': 8,
+    's-li-er': 10,
+    's-li-ee': 2,
+    's-hi-er': 6,
+    's-hi-ee': 2.34,
+    's-pen': 6
+  };
+  Object.keys(defaults).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el){
+      el.value = defaults[id];
+      el.setAttribute('value', defaults[id]);
+      el.defaultValue = defaults[id];
+    }
+  });
+})();
+</script>
+</body>
+</html>
